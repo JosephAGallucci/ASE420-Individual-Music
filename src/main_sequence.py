@@ -9,7 +9,7 @@ def save_melody(melody):
 def load_melody():
     file = open("melody.txt", "r")
     melody = file.read()
-    return melody
+    #return melody
 
 def main():
     milliseconds = 0
@@ -69,7 +69,7 @@ def main():
             channel.set_volume(0.25)
         else:
             channel.stop()
-        pygame.time.wait(int(sound.get_length()) * 1000)
+        pygame.time.wait(int(sound.get_length()) * 500)
         #print (tempMelody)
         text = font.render("Press S to save your melody", True, (0, 0, 0))
         loadText = font.render("Press L to load your melody", True, (0,0,0))
