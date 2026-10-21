@@ -1,29 +1,28 @@
 import pygame
-import numpy as np #for generating sine waves
+import note as n
 
-SAMPLE_RATE = 44100
-FREQUENCIES = [0, 261.63, 293.66, 329.63, 349.23, 392, 440, 493.88]
-DURATION = 0.5
+def save_melody(melody):
+    file = open("melody.txt", "w")
+    file.write(str(melody))
+    file.close()
 
-def getNote(note, bps):
-    total_samples = int(SAMPLE_RATE * (DURATION * bps))
-    time_axis = np.linspace(0, DURATION, total_samples, endpoint=False)
-    # Calculate standard wave: sin(2 * pi * frequency * t)
-    audio_buffer = np.sin(2 * np.pi * FREQUENCIES[note] * time_axis).astype(np.float32)
-
-    return audio_buffer
+def load_melody():
+    file = open("melody.txt", "r")
+    melody = file.read()
+    return melody
 
 def main():
     milliseconds = 0
-    bps = 1
+    bps = 2
 
-    tempMelody = [0, 1, 2, 3, 4, 5, 6, 7] #it's my project i do not care i will use camelCase for most of this
+    tempMelody = [0, 0, 0, 0, 0, 0, 0, 0] #it's my project i do not care i will use camelCase for most of this
     melodyIndex = 0
     melodyPlaying = False
 
-    pygame.mixer.pre_init(frequency=44100, size=32, buffer=512, channels=1)
+    pygame.mixer.pre_init(frequency=n.SAMPLE_RATE, size=-16, buffer=512, channels=1)
     pygame.init()
     clock = pygame.time.Clock()
+    channel = pygame.mixer.Channel(0)
     
     pygame.display.set_caption("Sequence")
     screen = pygame.display.set_mode((640,480))
@@ -32,38 +31,62 @@ def main():
     while not done:
         screen.fill((255,0,0))
         #logic stuff transferring from the previous frame
-        if melodyIndex > 3:
+        if melodyIndex > 7:
             melodyIndex = 0
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 done = True
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
-                    bps += 0.0625
-                if event.key == pygame.K_DOWN and bps >= 0.5:
-                    bps -= 0.0625
+                    tempMelody[melodyIndex] += 1
+                    if tempMelody[melodyIndex] > 7:
+                        tempMelody[melodyIndex] = 0
+                if event.key == pygame.K_DOWN:
+                    tempMelody[melodyIndex] -= 1
+                    if tempMelody[melodyIndex] < 0:
+                        tempMelody[melodyIndex] = 7
                 if event.key == pygame.K_SPACE:
                     melodyPlaying = not melodyPlaying
+                    melodyIndex = 0 #restart melody from the beginning
+                if event.key == pygame.K_s:
+                    save_melody(tempMelody)
+                if event.key == pygame.K_l:
+                    tempMelody = load_melody()
+
+                if not melodyPlaying:
+                    if event.key == pygame.K_RIGHT:
+                        melodyIndex += 1
+                    if event.key == pygame.K_LEFT:
+                        melodyIndex -= 1
+
 
         #play audio
-        channel = pygame.mixer.Channel(0)
-        sound = pygame.mixer.Sound(getNote(melodyIndex, bps))
+        
+        sound = pygame.mixer.Sound(n.getNote(tempMelody[melodyIndex], bps))
         if melodyPlaying:
             channel.stop()
             channel.play(sound)
             channel.set_volume(0.25)
         else:
             channel.stop()
-        #pygame.time.wait(int(sound.get_length() * 1000))
-
-        text = font.render("BPM: " +  str(bps * 60), True, (0, 0, 0))
+        pygame.time.wait(int(sound.get_length()) * 1000)
+        #print (tempMelody)
+        text = font.render("Press S to save your melody", True, (0, 0, 0))
+        loadText = font.render("Press L to load your melody", True, (0,0,0))
         instructionText = font.render("Press space to play melody", True, (0,0,0))
-        currentMelodyBit = font.render(str(tempMelody[melodyIndex]), True, (0,0,0))
+        instTextTwo = font.render("Press left and right to move position, press up or down to change the note", True, (0,0,0))
         screen.blit(text, [0, 0])
-        screen.blit(instructionText, [0, 20])
-        screen.blit(currentMelodyBit, [0,40])
-        sound.play()
-        #screen.blit(currentMelodyBit, [0, 20])
+        screen.blit(loadText, [0,20])
+        screen.blit(instructionText, [0, 40])
+        screen.blit(instTextTwo, [0, 60])
+        for i in range(8):
+            if i == melodyIndex:
+                pygame.draw.rect(screen, (0, 255, 0), (100+(i*50), 150, 50, 50), width=5)
+            else:
+                pygame.draw.rect(screen, (0, 0, 0), (100+(i*50), 150, 50, 50), width=5)
+            noteDraw = font.render(str(tempMelody[i]), True, (0,0,0))
+            screen.blit(noteDraw, [120+(i*50), 160])
+
         pygame.display.flip()
         clock.tick(60)
         milliseconds += clock.get_time()
