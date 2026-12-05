@@ -15,11 +15,6 @@ def getNote(note, bps, wave_type, scale):
     audio_buffer = np.int16(audio_buffer * 32767)
     return audio_buffer
 
-def save_melody(melody):
-    file = open("melody.txt", "w")
-    file.write(str(melody))
-    file.close()
-
 def editMelody(melody, event, mouseX, mouseY, index):
     if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
         return index

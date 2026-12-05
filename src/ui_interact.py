@@ -1,5 +1,6 @@
 import pygame
 import scales as s
+from melody import Melody
 
 def changeTempo(bps, event):
     if event.key == pygame.K_UP:
@@ -18,3 +19,9 @@ def changeScale(scaleIndex, event):
     if scaleIndex < 0:
         scaleIndex = 6
     return scaleIndex
+
+def changeNote(Melody, event, index):
+    if event.key == pygame.K_UP:
+        Melody.add_note_at_index(index)
+    if event.key == pygame.K_DOWN:
+        Melody.sub_note_at_index(index)
