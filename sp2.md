@@ -2,8 +2,8 @@
 marp: true
 theme: default
 paginate: true
-title: Sprint 1 Review
-description: Sequence Sprint 1 Review
+title: Sprint 2 Review
+description: Sequence Sprint 2 Review
 ---
 
 # **Sequence**
@@ -17,33 +17,30 @@ An application where one can create simple melodies and save them.
 This app is designed to be extremely simple to make simple songs as many other software pieces seem to focus on sounds rather than composition.
 
 ---
-#### What went well
-Basic structure of the program
-Feature scope
+### Main Problem
+
+Learning an instrument to make simple melodies can be very time consuming.
+In addition, a lot of audio programs are designed more for sounds than they are for songwriting
 
 ---
-#### What went wrong
-Time management dedicated to the project
-Audio waveform generation
+### Features
+Basic audio generation
+Melody creation interface
+Saving Melodies
+Loading Melodies
+Different scales to play with
+Add an accompaniment melody
 
 ---
-### Weekly progress
-Week 5 - init GitHub repository 
-Week 6 - init dependencies
-Week 8 - finalize sound playback
-Week 9 - polish up basic features
----
-Burndown
----
-Sprint 1 features planned: 3
-Features complete: 3/3 (100%)
-Lines of code: 120
-Requirements planned: 3
-Requirements complete: 3/3 (100%)
+### Burndown
+Features Planned: 6
+Features Completed 6/6 (100%)
+Lines of Code: 302 lines of code
 
 ---
-## Sprint 2 Plan
+### What went well
+Concrete concept
 
--Polish interface and audio generation
--Multitrack melodies
--More scales to play with
+### What could have gone better
+
+---

@@ -8,14 +8,15 @@ import ui_interact as ui
 
 def main():
     milliseconds = 0
-    bps = 1
+    bps = 2
 
     mainMelody = Melody()
     accompMelody = Melody()
     melodyIndex = 0
     accompIndex = 0
-    melodyPlaying = False
+    playbackIndex = 0
     editMelody = False
+    activeMelody = None
     scaleIndex = 0
 
     scales = [s.CMAJ, s.DMAJ, s.EMAJ, s.FMAJ, s.GMAJ, s.AMAJ, s.BMAJ]
@@ -47,30 +48,34 @@ def main():
                 print(editMelody)
                 if mouseY >= 150 and mouseY <= 200:
                     editMelody = True
+                    activeMelody = mainMelody
                     melodyIndex = n.editMelody(mainMelody, event, mouseX, mouseY, melodyIndex)
                 elif mouseY >= 230 and mouseY <= 280:
                     editMelody = True
+                    activeMelody = accompMelody
                     accompIndex = n.editMelody(accompMelody, event, mouseX, mouseY, accompIndex)
                 else:
                     editMelody = False
+                    activeMelody = None
             if event.type == pygame.KEYDOWN:
-                if editMelody:
+                if activeMelody is mainMelody:
                     ui.changeNote(mainMelody, event, melodyIndex)
+                elif activeMelody is accompMelody:
                     ui.changeNote(accompMelody, event, accompIndex)
                 else:
                     bps = ui.changeTempo(bps, event)
                 if event.key == pygame.K_SPACE:
                      mainMelody.controlPlaying()
-                     #accompIndex = melodyIndex #sync the melodies when playing but have control over them when editing
-                     mainMelody.set_index(0)
-                     accompMelody.set_index(0)
+                     accompMelody.controlPlaying()
+                     playbackIndex = 0
+                     milliseconds = 0
                 if event.key == pygame.K_s:
                     mainMelody.save_melody('main_melody.txt')
                     accompMelody.save_melody('accomp_melody.txt')
                 if event.key == pygame.K_l:
                    mainMelody.load_melody('main_melody.txt')
                    accompMelody.load_melody('accomp_melody.txt')
-                if not melodyPlaying:
+                if not mainMelody.get_playing():
                     scaleIndex = ui.changeScale(scaleIndex, event)
                 
 
@@ -81,10 +86,29 @@ def main():
         screen.blit(loadText, [0,20])
         screen.blit(instructionText, [0, 40])
 
-        r.drawMelody(100, 150, mainMelody, melodyIndex, screen, font, editMelody, mouseX, mouseY)
-        r.drawMelody(100, 230, accompMelody, accompIndex, screen, font, editMelody, mouseX, mouseY)
+        mainDisplayIndex = (
+            playbackIndex % len(mainMelody.get_melody())
+            if mainMelody.get_playing() else melodyIndex
+        )
+        accompDisplayIndex = (
+            playbackIndex % len(accompMelody.get_melody())
+            if accompMelody.get_playing() else accompIndex
+        )
+        r.drawMelody(
+            100, 150, mainMelody, mainDisplayIndex, screen, font,
+            editMelody and activeMelody is mainMelody, mouseX, mouseY
+        )
+        r.drawMelody(
+            100, 230, accompMelody, accompDisplayIndex, screen, font,
+            editMelody and activeMelody is accompMelody, mouseX, mouseY
+        )
 
-        screen.blit(font.render(f"Scale: {scales[scaleIndex]}" , True, (0, 0, 0)), [0, 400])
+        if (editMelody):
+            screen.blit(font.render("Editing Melody", True, (0, 0, 0)), [0, 60])
+        else:
+            screen.blit(font.render("Click one of the sequences to edit", True, (0, 0, 0)), [0, 60])
+
+        screen.blit(font.render(f"Scale: {scaleIndex+1}" , True, (0, 0, 0)), [0, 400])
         screen.blit(font.render(f"BPM: {bps*60}", True, (0, 0, 0)), [0, 420])
         
 
@@ -97,12 +121,15 @@ def main():
         if beat >= (1000 / bps): #500 because 1000 milliseconds = 1 second, and this is measured in 8th notes, hence, half the length of a second
             milliseconds = 0
             if mainMelody.get_playing():
-                melodyIndex = (melodyIndex +1) % len(mainMelody.get_melody())
-                #mainSound = pygame.mixer.Sound(n.getNote(mainMelody[melodyIndex-1], bps, 'sine', scales[scaleIndex]))
-                mainSound = pygame.mixer.Sound(n.getNote(mainMelody.get_note(melodyIndex), bps, 'sine', scales[scaleIndex]))
+                mainIndex = playbackIndex % len(mainMelody.get_melody())
+                accompPlaybackIndex = playbackIndex % len(accompMelody.get_melody())
+                mainSound = pygame.mixer.Sound(n.getNote(mainMelody.get_note(mainIndex), bps, 'sine', scales[scaleIndex]))
                 channel.play(mainSound)
-                accompSound = pygame.mixer.Sound(n.getNote(accompMelody.get_note(melodyIndex), bps, 'sine', scales[scaleIndex]))  
+                accompSound = pygame.mixer.Sound(n.getNote(accompMelody.get_note(accompPlaybackIndex), bps, 'sine', scales[scaleIndex]))
                 accompChannel.play(accompSound)
+                playbackIndex += 1
+            else:
+                playbackIndex = 0
         #print(milliseconds)
     pygame.quit()
 

@@ -25,3 +25,10 @@ def test_save_melody():
     
     assert content == '1,1,0,0,0,0,0,0', "Saved melody should match the expected string representation"
 
+def test_load_melody():
+    test_melody = Melody([1,2,3,4,5,6,7,0])
+
+    test_melody.save_melody('test_load_melody.txt')
+    loaded_melody = Melody()
+    loaded_melody.load_melody('test_load_melody.txt')
+    assert loaded_melody.get_melody() == test_melody.get_melody(), "Loaded melody should match the saved melody"
